@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SWADBOX AI" />
+  <title>SWADBOX AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #FFFFFF;
+      --bg-drawer: #F8FAFC;
+      --bg-hover: #F1F5F9;
+      --border-light: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-green: #16A34A;
+      --accent-green-dark: #15803D;
+      --accent-green-soft: #DCFCE7;
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --drawer-width: 296px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100vw;
+      position: relative;
+      background: var(--bg-main);
+    }
+
+    .drawer {
+      width: var(--drawer-width);
+      background: var(--bg-drawer);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: transform 0.25s ease;
+      z-index: 50;
+      flex-shrink: 0;
+    }
+
+    .drawer-top {
+      padding: 18px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--accent-green);
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .close-drawer-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-drawer-btn:hover { background: var(--bg-hover); }
+
+    .search-box-wrap {
+      padding: 4px 14px 10px;
+      display: none;
+    }
+    .search-box-wrap.open { display: block; }
+
+    .drawer-search-input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .drawer-search-input:focus { border-color: var(--accent-green); }
+
+    .drawer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px 16px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav-item:hover { background: var(--bg-hover); }
+    .nav-item.active-tool {
+      background: var(--accent-green-soft);
+      color: var(--accent-green-dark);
+      font-weight: 600;
+    }
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .nav-item.active-tool svg { color: var(--accent-green); }
+
+    .badge-new {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-green-soft);
+      color: var(--accent-green-dark);
+    }
+
+    .drawer-section-title {
+      padding: 18px 14px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .recent-item:hover { background: var(--bg-hover); }
+    .recent-item.active { background: #E2E8F0; font-weight: 600; }
+
+    .recent-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pin-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pin-btn.pinned { color: var(--accent-green); }
+
+    .drawer-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .avatar-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #16A34A, #0F172A);
+      flex-shrink: 0;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .profile-tier {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .settings-gear-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .settings-gear-btn:hover { background: var(--bg-hover); }
+
+    .api-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      border: 1.5px solid var(--bg-drawer);
+    }
+
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      background: var(--bg-main);
+    }
+
+    .topbar {
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--bg-hover); }
+
+    .top-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-green-soft);
+      color: var(--accent-green-dark);
+    }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 24px;
+    }
+
+    .chat-container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .welcome-hero {
+      max-width: 700px;
+      margin: 3vh auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero-heading {
+      font-size: clamp(26px, 5.5vw, 36px);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--text-primary);
+    }
+    .hero-heading span { color: var(--accent-green); }
+
+    .hero-sub {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-top: -12px;
+      line-height: 1.55;
+    }
+
+    .quick-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .quick-card {
+      background: var(--bg-drawer);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quick-card:hover {
+      background: #FFFFFF;
+      border-color: var(--accent-green);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quick-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-green);
+      text-transform: uppercase;
+    }
+
+    .quick-card-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .msg-row.user {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .user-bubble-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 88%;
+      justify-content: flex-end;
+    }
+
+    .user-bubble {
+      background: var(--bg-drawer);
+      border: 1px solid var(--border-light);
+      padding: 12px 16px;
+      border-radius: 20px 20px 4px 20px;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .edit-user-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .edit-user-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+      background: var(--accent-green-soft);
+    }
+
+    /* Inline Editor Box (for both User prompt edit & AI response edit) */
+    .inline-edit-box {
+      width: 100%;
+      max-width: 680px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--accent-green);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inline-edit-textarea {
+      width: 100%;
+      min-height: 90px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    .inline-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .ai-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--accent-green);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ai-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-text {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .ai-text p { margin-bottom: 10px; }
+    .ai-text p:last-child { margin-bottom: 0; }
+    .ai-text ul, .ai-text ol { margin: 8px 0 12px 20px; }
+    .ai-text li { margin-bottom: 5px; }
+    .ai-text code {
+      background: var(--bg-drawer);
+      border: 1px solid var(--border-light);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .ai-text pre {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .ai-text pre code { background: transparent; border: none; color: inherit; padding: 0; }
+
+    .msg-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-chip {
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tool-chip:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: #CBD5E1;
+    }
+    .tool-chip.edit-chip {
+      color: var(--accent-green-dark);
+      border-color: #BBF7D0;
+      background: #F0FDF4;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 10px 14px;
+      background: var(--bg-drawer);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+    }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .composer-wrap {
+      padding: 10px 14px 16px;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .composer-pill {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg-drawer);
+      border: 1.5px solid var(--border-light);
+      border-radius: 26px;
+      padding: 8px 12px 8px 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .composer-pill:focus-within {
+      background: #FFFFFF;
+      border-color: var(--accent-green);
+      box-shadow: 0 4px 18px rgba(22, 163, 74, 0.1);
+    }
+
+    .prompt-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      max-height: 140px;
+      padding: 7px 0;
+    }
+
+    .composer-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+
+    .lang-pill {
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .circle-btn:hover { background: var(--bg-hover); }
+    .circle-btn.listening { background: #FEE2E2; color: #DC2626; }
+
+    .send-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-green);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .send-circle:hover { background: var(--accent-green-dark); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      max-width: 430px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      font-size: 14px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent-green); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-drawer);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-green);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 45;
+    }
+
+    @media (max-width: 768px) {
+      .drawer {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .drawer.open { transform: translateX(0); }
+      .drawer-overlay.open { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <div class="drawer-brand">
+        <div class="brand-icon">SB</div>
+        <span class="brand-name">SWADBOX AI</span>
+      </div>
+      <button class="close-drawer-btn" onclick="toggleDrawer(false)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="search-box-wrap" id="searchBoxWrap">
+      <input
+        type="text"
+        id="drawerSearchInput"
+        class="drawer-search-input"
+        placeholder="चॅट शोधा (Search chats)..."
+        oninput="renderRecentList()"
+      />
+    </div>
+
+    <div class="drawer-scroll">
+      <div class="nav-list">
+        <button class="nav-item" onclick="startNewChat()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>New chat</span>
+        </button>
+
+        <button class="nav-item" onclick="toggleSearchChats()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Search chats</span>
+        </button>
+
+        <button class="nav-item" id="toolQuickIdeas" onclick="activateTool('ideas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span>Quick Ideas</span>
+          <span class="badge-new">FAST</span>
+        </button>
+
+        <button class="nav-item" id="toolStudy" onclick="activateTool('study')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>Study &amp; Learn</span>
+        </button>
+
+        <button class="nav-item" id="toolPrompts" onclick="activateTool('prompts')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          <span>Creative Studio</span>
+        </button>
+
+        <button class="nav-item" id="toolLibrary" onclick="activateTool('library')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/>
+          </svg>
+          <span>Saved Prompts</span>
+        </button>
+      </div>
+
+      <div class="drawer-section-title">Workspaces</div>
+      <div class="nav-list">
+        <button class="nav-item" onclick="createNewWorkspace()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>New workspace</span>
+        </button>
+      </div>
+
+      <div class="drawer-section-title">Recent</div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="profile-box">
+        <div class="avatar-ring">
+          <div class="avatar-inner">ON</div>
+        </div>
+        <div>
+          <div class="profile-name">Omkar Nangare</div>
+          <div class="profile-tier">PRO</div>
+        </div>
+      </div>
+      <button class="settings-gear-btn" onclick="openSettingsModal()" title="API Key Settings">
+        <span class="api-dot" id="apiStatusDot"></span>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" onclick="toggleDrawer()">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+        </button>
+        <div class="top-title">
+          <span>SWADBOX AI</span>
+          <span class="top-badge">LIVE</span>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="startNewChat()" title="New Chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-container" id="chatContainer"></div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer-pill" onsubmit="event.preventDefault(); sendMessage();">
+        <textarea
+          id="promptInput"
+          class="prompt-input"
+          rows="1"
+          placeholder="SWADBOX AI ला कोणताही प्रश्न विचारा..."
+          oninput="autoResize(this)"
+          onkeydown="handleKeyDown(event)"
+        ></textarea>
+
+        <div class="composer-btns">
+          <button type="button" class="lang-pill" id="langBtn" onclick="toggleVoiceLang()">MR</button>
+          <button type="button" class="circle-btn" id="micBtn" onclick="toggleVoiceInput()" title="Voice Input">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <button type="submit" class="send-circle" id="sendBtn" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <h3 style="font-size:17px;font-weight:700;">SWADBOX AI Settings</h3>
+    <p style="font-size:13.5px;color:#475569;line-height:1.5;">
+      हा ॲप कोणत्याही API Key शिवाय थेट मोफत AI वर चालतो. तुम्हाला तुमची स्वतःची Google AI Studio Key वापरायची असल्यास खाली टाका (ऐच्छिक).
+    </p>
+    <input type="password" id="apiKeyInput" class="modal-input" placeholder="AIzaSy... (Optional)" />
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSettingsModal()">रद्द करा</button>
+      <button class="btn-save" onclick="saveApiKey()">सेव्ह करा</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var STORAGE_CHATS = 'swadbox_ai_chats_v5';
+  var STORAGE_API = 'swadbox_gemini_api_key';
+
+  var chats = [];
+  try {
+    chats = JSON.parse(localStorage.getItem(STORAGE_CHATS) || '[]');
+  } catch (e) {
+    chats = [];
+  }
+
+  var currentChatId = null;
+  var editingMsgIndex = null;
+  var voiceLang = 'mr-IN';
+  var isGenerating = false;
+  var recognition = null;
+  var isListening = false;
+
+  var TOOL_PROMPTS = {
+    ideas: [
+      { tag: 'बिझनेस ग्रोथ', text: 'नवीन ग्राहकांना आकर्षित करण्यासाठी ५ सोप्या मार्केटिंग आयडिया सांगा.' },
+      { tag: 'सोशल मीडिया', text: 'Instagram आणि WhatsApp साठी आकर्षक प्रमोशनल पोस्ट लिहून द्या.' }
+    ],
+    study: [
+      { tag: 'सोपे स्पष्टीकरण', text: 'सूर्यमालेतील ग्रहांची माहिती सोप्या मराठीत सांगा.' },
+      { tag: 'इंग्रजी सराव', text: 'दररोजच्या संभाषणासाठी उपयुक्त १० इंग्रजी वाक्ये मराठी अर्थासह द्या.' }
+    ],
+    prompts: [
+      { tag: 'डिझाइन व कंटेंट', text: 'आकर्षक पोस्टर किंवा बॅनरसाठी क्रिएटिव्ह हेडलाईन सुचवा.' },
+      { tag: 'कोडिंग मदत', text: 'HTML आणि JavaScript मध्ये साधे कॅल्क्युलेटर कसे बनवायचे?' }
+    ],
+    library: [
+      { tag: 'ग्राहक संवाद', text: 'ग्राहकाला ऑर्डर कन्फर्मेशन आणि आभाराचा प्रोफेशनल मेसेज तयार करा.' },
+      { tag: 'हिशोब & गणित', text: 'जर ४५ ऑर्डर्स प्रत्येकी ₹१५० च्या असतील, तर एकूण रक्कम किती होईल?' }
+    ]
+  };
+
+  var activeCards = [
+    { tag: 'सामान्य ज्ञान', text: 'भारतातील टॉप ५ ऑनलाइन बिझनेस आयडिया कोणत्या आहेत? सविस्तर सांगा.' },
+    { tag: 'लेखन व मेसेज', text: 'ग्राहकाला ऑर्डर कन्फर्मेशन आणि डिलिव्हरीसाठी प्रोफेशनल WhatsApp मेसेज तयार करा.' },
+    { tag: 'कोडिंग & टेक', text: 'HTML आणि JavaScript वापरून एक साधे कॅल्क्युलेटर कसे बनवायचे?' },
+    { tag: 'गणित व हिशोब', text: 'जर २५ बॉक्सची ऑर्डर प्रत्येकी ₹१२० ला असेल आणि ₹८० डिलिव्हरी असेल, तर एकूण बिल किती होईल?' }
+  ];
+
+  function init() {
+    if (chats.length > 0) {
+      currentChatId = chats[0].id;
+    }
+    renderRecentList();
+    renderChat();
+    setupSpeech();
+  }
+
+  function toggleDrawer(force) {
+    var d = document.getElementById('drawer');
+    var ov = document.getElementById('drawerOverlay');
+    var open = typeof force === 'boolean' ? force : !d.classList.contains('open');
+    if (open) {
+      d.classList.add('open');
+      ov.classList.add('open');
+    } else {
+      d.classList.remove('open');
+      ov.classList.remove('open');
+    }
+  }
+
+  function toggleSearchChats() {
+    var wrap = document.getElementById('searchBoxWrap');
+    wrap.classList.toggle('open');
+    if (wrap.classList.contains('open')) {
+      document.getElementById('drawerSearchInput').focus();
+    } else {
+      document.getElementById('drawerSearchInput').value = '';
+      renderRecentList();
+    }
+  }
+
+  function activateTool(key) {
+    document.querySelectorAll('.nav-item').forEach(function(el) { el.classList.remove('active-tool'); });
+    var map = { ideas: 'toolQuickIdeas', study: 'toolStudy', prompts: 'toolPrompts', library: 'toolLibrary' };
+    if (map[key]) document.getElementById(map[key]).classList.add('active-tool');
+    activeCards = TOOL_PROMPTS[key] || activeCards;
+    currentChatId = null;
+    editingMsgIndex = null;
+    renderRecentList();
+    renderChat();
+    toggleDrawer(false);
+  }
+
+  function createNewWorkspace() {
+    var name = prompt('नवीन Workspace चे नाव टाका:');
+    if (!name || !name.trim()) return;
+    var chat = {
+      id: 'ws_' + Date.now(),
+      title: name.trim(),
+      pinned: true,
+      messages: []
+    };
+    chats.unshift(chat);
+    currentChatId = chat.id;
+    editingMsgIndex = null;
+    saveChats();
+    renderRecentList();
+    renderChat();
+    toggleDrawer(false);
+  }
+
+  function startNewChat() {
+    document.querySelectorAll('.nav-item').forEach(function(el) { el.classList.remove('active-tool'); });
+    currentChatId = null;
+    editingMsgIndex = null;
+    renderRecentList();
+    renderChat();
+    toggleDrawer(false);
+    document.getElementById('promptInput').focus();
+  }
+
+  function togglePin(e, id) {
+    e.stopPropagation();
+    var chat = chats.find(function(c) { return c.id === id; });
+    if (!chat) return;
+    chat.pinned = !chat.pinned;
+    saveChats();
+    renderRecentList();
+  }
+
+  function selectChat(id) {
+    currentChatId = id;
+    editingMsgIndex = null;
+    renderRecentList();
+    renderChat();
+    toggleDrawer(false);
+  }
+
+  function saveChats() {
+    try {
+      localStorage.setItem(STORAGE_CHATS, JSON.stringify(chats));
+    } catch (e) {}
+  }
+
+  function renderRecentList() {
+    var list = document.getElementById('recentList');
+    var q = (document.getElementById('drawerSearchInput').value || '').toLowerCase();
+
+    var sorted = chats
+      .filter(function(c) { return c.title.toLowerCase().indexOf(q) !== -1; })
+      .sort(function(a, b) { return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0); });
+
+    if (!sorted.length) {
+      list.innerHTML = '<div style="padding:8px 14px;font-size:13px;color:#94A3B8;">अजून कोणताही चॅट नाही</div>';
+      return;
+    }
+
+    list.innerHTML = sorted.map(function(c) {
+      return '<div class="recent-item ' + (c.id === currentChatId ? 'active' : '') + '" onclick="selectChat(\'' + c.id + '\')">' +
+        '<span class="recent-title">' + escapeHtml(c.title) + '</span>' +
+        '<button type="button" class="pin-btn ' + (c.pinned ? 'pinned' : '') + '" onclick="togglePin(event, \'' + c.id + '\')">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (c.pinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2">' +
+            '<path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>' +
+          '</svg>' +
+        '</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function startEditMsg(idx) {
+    editingMsgIndex = idx;
+    renderChat();
+    setTimeout(function() {
+      var ta = document.getElementById('editTextarea_' + idx);
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    }, 30);
+  }
+
+  function cancelEditMsg() {
+    editingMsgIndex = null;
+    renderChat();
+  }
+
+  function saveEditedMsg(idx) {
+    var chat = chats.find(function(c) { return c.id === currentChatId; });
+    var ta = document.getElementById('editTextarea_' + idx);
+    if (!chat || !chat.messages[idx] || !ta) return;
+
+    var updatedText = ta.value.trim();
+    if (!updatedText) return;
+
+    var msg = chat.messages[idx];
+    editingMsgIndex = null;
+
+    if (msg.role === 'ai') {
+      // Direct text edit of AI answer
+      msg.text = updatedText;
+      saveChats();
+      renderChat();
+    } else {
+      // User edited their prompt -> update & regenerate answer
+      msg.text = updatedText;
+      chat.messages = chat.messages.slice(0, idx + 1);
+      isGenerating = true;
+      saveChats();
+      renderChat();
+
+      getInstantAIAnswer(chat.messages).then(function(reply) {
+        chat.messages.push({ role: 'ai', text: reply });
+        isGenerating = false;
+        saveChats();
+        renderChat();
+      }).catch(function() {
+        chat.messages.push({ role: 'ai', text: getSmartOfflineAnswer(updatedText) });
+        isGenerating = false;
+        saveChats();
+        renderChat();
+      });
+    }
+  }
+
+  function renderChat() {
+    var container = document.getElementById('chatContainer');
+    var chat = chats.find(function(c) { return c.id === currentChatId; });
+
+    if (!chat || !chat.messages.length) {
+      container.innerHTML =
+        '<div class="welcome-hero">' +
+          '<div>' +
+            '<h1 class="hero-heading">नमस्कार Omkar! मी <span>SWADBOX AI</span></h1>' +
+            '<p class="hero-sub">मला कोणताही सामान्य प्रश्न, कोडिंग, गणित किंवा व्यवसायाबद्दल काहीही विचारा — लगेच उत्तर मिळेल.</p>' +
+          '</div>' +
+          '<div class="quick-cards">' +
+            activeCards.map(function(c, i) {
+              return '<button type="button" class="quick-card" onclick="useCardIndex(' + i + ')">' +
+                '<span class="quick-card-label">' + escapeHtml(c.tag) + '</span>' +
+                '<span class="quick-card-text">' + escapeHtml(c.text) + '</span>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var html = chat.messages.map(function(m, idx) {
+      // If this message is currently being edited
+      if (editingMsgIndex === idx) {
+        var saveLabel = m.role === 'user' ? 'Update & Send' : 'सेव्ह करा (Save)';
+        return '<div class="msg-row ' + (m.role === 'user' ? 'user' : 'ai') + '">' +
+          '<div class="inline-edit-box">' +
+            '<textarea id="editTextarea_' + idx + '" class="inline-edit-textarea">' + escapeHtml(m.text) + '</textarea>' +
+            '<div class="inline-edit-actions">' +
+              '<button type="button" class="btn-cancel" onclick="cancelEditMsg()">रद्द करा</button>' +
+              '<button type="button" class="btn-save" onclick="saveEditedMsg(' + idx + ')">' + saveLabel + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      if (m.role === 'user') {
+        return '<div class="msg-row user">' +
+          '<div class="user-bubble-wrap">' +
+            '<button type="button" class="edit-user-btn" onclick="startEditMsg(' + idx + ')" title="Edit prompt">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' +
+              '</svg>' +
+            '</button>' +
+            '<div class="user-bubble">' + escapeHtml(m.text) + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      return '<div class="msg-row ai">' +
+        '<div class="ai-badge">SB</div>' +
+        '<div class="ai-body">' +
+          '<div class="ai-text">' + formatMarkdown(m.text) + '</div>' +
+          '<div class="msg-tools">' +
+            '<button type="button" class="tool-chip edit-chip" onclick="startEditMsg(' + idx + ')">✏️ Edit Text</button>' +
+            '<button type="button" class="tool-chip" onclick="copyMsg(' + idx + ')">कॉपी करा</button>' +
+            '<button type="button" class="tool-chip" onclick="readMsg(' + idx + ')">ऐका</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    if (isGenerating) {
+      html += '<div class="msg-row ai"><div class="ai-badge">SB</div><div class="typing-dots"><span></span><span></span><span></span></div></div>';
+    }
+
+    container.innerHTML = html;
+    if (editingMsgIndex === null) {
+      var scroller = document.getElementById('chatScroll');
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+  }
+
+  function useCardIndex(idx) {
+    var card = activeCards[idx];
+    if (!card) return;
+    var input = document.getElementById('promptInput');
+    input.value = card.text;
+    autoResize(input);
+    sendMessage();
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function openSettingsModal() {
+    document.getElementById('apiKeyInput').value = localStorage.getItem(STORAGE_API) || '';
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function closeSettingsModal() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  function saveApiKey() {
+    var v = document.getElementById('apiKeyInput').value.trim();
+    if (v) localStorage.setItem(STORAGE_API, v);
+    else localStorage.removeItem(STORAGE_API);
+    closeSettingsModal();
+  }
+
+  function sendMessage() {
+    if (isGenerating) return;
+    var input = document.getElementById('promptInput');
+    var text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    editingMsgIndex = null;
+
+    var chat = chats.find(function(c) { return c.id === currentChatId; });
+    if (!chat) {
+      chat = {
+        id: 'chat_' + Date.now(),
+        title: text.slice(0, 34) + (text.length > 34 ? '...' : ''),
+        pinned: false,
+        messages: []
+      };
+      chats.unshift(chat);
+      currentChatId = chat.id;
+    }
+
+    chat.messages.push({ role: 'user', text: text });
+    isGenerating = true;
+    saveChats();
+    renderRecentList();
+    renderChat();
+
+    getInstantAIAnswer(chat.messages).then(function(reply) {
+      chat.messages.push({ role: 'ai', text: reply });
+      isGenerating = false;
+      saveChats();
+      renderChat();
+    }).catch(function() {
+      chat.messages.push({ role: 'ai', text: getSmartOfflineAnswer(text) });
+      isGenerating = false;
+      saveChats();
+      renderChat();
+    });
+  }
+
+  function getInstantAIAnswer(messages) {
+    var apiKey = (localStorage.getItem(STORAGE_API) || '').trim();
+    var lastText = messages[messages.length - 1].text;
+
+    if (apiKey) {
+      var contents = messages.slice(-8).map(function(m) {
+        return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] };
+      });
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: 'तुम्ही SWADBOX AI Assistant आहात. मराठी, हिंदी किंवा इंग्रजीमध्ये विचारलेल्या कोणत्याही प्रश्नाचे लगेच, अचूक आणि स्पष्ट उत्तर द्या.' }] },
+          contents: contents
+        })
+      }).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.candidates && d.candidates[0] && d.candidates[0].content) {
+          return d.candidates[0].content.parts[0].text;
+        }
+        return tryFreeWebAI(lastText);
+      }).catch(function() { return tryFreeWebAI(lastText); });
+    }
+
+    return tryFreeWebAI(lastText);
+  }
+
+  function tryFreeWebAI(lastText) {
+    var prompt = encodeURIComponent('Answer clearly and concisely in the exact language of the question (Marathi, Hindi, or English): ' + lastText);
+    return fetch('https://text.pollinations.ai/' + prompt)
+      .then(function(res) {
+        if (!res.ok) throw new Error('Network');
+        return res.text();
+      })
+      .then(function(txt) {
+        if (txt && txt.trim().length > 1) return txt.trim();
+        return getSmartOfflineAnswer(lastText);
+      })
+      .catch(function() {
+        return getSmartOfflineAnswer(lastText);
+      });
+  }
+
+  function getSmartOfflineAnswer(query) {
+    var q = query.toLowerCase();
+
+    var mathClean = query.replace(/×/g, '*').replace(/÷/g, '/').replace(/[^0-9+\-*/().%]/g, '');
+    if (mathClean && /[0-9]/.test(mathClean) && /[+\-*/%]/.test(mathClean)) {
+      try {
+        var val = Function('"use strict";return (' + mathClean + ')')();
+        if (typeof val === 'number' && isFinite(val)) {
+          return '**उत्तर:** `' + val + '`';
+        }
+      } catch (e) {}
+    }
+
+    if (q.indexOf('whatsapp') !== -1 || q.indexOf('मेसेज') !== -1 || q.indexOf('कस्टमर') !== -1) {
+      return '**ग्राहक ऑर्डर कन्फर्मेशन WhatsApp मेसेज:**\n\n- नमस्कार! तुमची ऑर्डर यशस्वीरित्या कन्फर्म झाली आहे.\n- आमची टीम तुमची ऑर्डर पॅक करत असून लवकरच तुमच्या पत्त्यावर डिलिव्हर केली जाईल.\n- धन्यवाद!';
+    }
+
+    if (q.indexOf('बिझनेस') !== -1 || q.indexOf('business') !== -1 || q.indexOf('आयडिया') !== -1) {
+      return '**भारतातील टॉप ५ ऑनलाइन आणि लोकल बिझनेस आयडिया:**\n\n1. **क्लाउड किचन व टिफिन सेवा:** घरूनच फ्रेश फूड आणि स्नॅक बॉक्स डिलिव्हरी सुरू करणे.\n2. **व्हॉट्सॲप ई-कॉमर्स:** थेट व्हॉट्सॲप कॅटलॉगद्वारे स्थानिक ग्राहकांना किराणा व खाद्यपदार्थ विक्री.\n3. **सोशल मीडिया मार्केटिंग:** स्थानिक दुकाने व ब्रँड्ससाठी रील्स व जाहिराती बनवणे.\n4. **कस्टम प्रिंटिंग सेवा:** स्टिकर्स, लेबल्स आणि टी-शर्ट प्रिंटिंग व्यवसाय.\n5. **ऑनलाइन मार्गदर्शन व कोर्सेस:** स्वतःच्या कौशल्यावर आधारित शिकवणी.';
+    }
+
+    if (q.indexOf('कॅल्क्युलेटर') !== -1 || q.indexOf('html') !== -1 || q.indexOf('javascript') !== -1) {
+      return '**HTML आणि JavaScript साधे कॅल्क्युलेटर उदाहरण:**\n\n```html\n<input id="a" type="number"> + <input id="b" type="number">\n<button onclick="res.innerText = +a.value + +b.value">=</button>\n<span id="res"></span>\n```';
+    }
+
+    return 'तुमचा प्रश्न **" ' + escapeHtml(query) + ' "** स्वीकारला गेला आहे!\n\n- जगातील कोणत्याही विषयावर सविस्तर AI उत्तरे मिळवण्यासाठी डाव्या मेनूच्या तळाशी असलेल्या **Settings (⚙️)** वर क्लिक करून तुमची मोफत **Google AI Studio API Key** एकदाच सेव्ह करा.';
+  }
+
+  function toggleVoiceLang() {
+    var btn = document.getElementById('langBtn');
+    if (voiceLang === 'mr-IN') {
+      voiceLang = 'en-IN';
+      btn.textContent = 'EN';
+    } else {
+      voiceLang = 'mr-IN';
+      btn.textContent = 'MR';
+    }
+    if (recognition) recognition.lang = voiceLang;
+  }
+
+  function setupSpeech() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+    recognition = new SR();
+    recognition.lang = voiceLang;
+    recognition.interimResults = false;
+    recognition.onstart = function() {
+      isListening = true;
+      document.getElementById('micBtn').classList.add('listening');
+    };
+    recognition.onend = function() {
+      isListening = false;
+      document.getElementById('micBtn').classList.remove('listening');
+    };
+    recognition.onresult = function(e) {
+      var t = e.results[0][0].transcript;
+      var input = document.getElementById('promptInput');
+      input.value = (input.value ? input.value + ' ' : '') + t;
+      autoResize(input);
+      sendMessage();
+    };
+  }
+
+  function toggleVoiceInput() {
+    if (!recognition) {
+      alert('कृपया Voice Input साठी Google Chrome वापरा.');
+      return;
+    }
+    if (isListening) recognition.stop();
+    else {
+      recognition.lang = voiceLang;
+      recognition.start();
+    }
+  }
+
+  function copyMsg(idx) {
+    var chat = chats.find(function(c) { return c.id === currentChatId; });
+    if (chat && chat.messages[idx]) {
+      navigator.clipboard.writeText(chat.messages[idx].text);
+    }
+  }
+
+  function readMsg(idx) {
+    var chat = chats.find(function(c) { return c.id === currentChatId; });
+    if (!chat || !chat.messages[idx] || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(chat.messages[idx].text.replace(/[*#`>-]/g, ''));
+    u.lang = voiceLang;
+    window.speechSynthesis.speak(u);
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatMarkdown(text) {
+    var html = escapeHtml(text);
+    html = html.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/^\s*[-*]\s+(.*)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+    html = html.split(/\n{2,}/).map(function(p) {
+      if (p.indexOf('<ul>') === 0 || p.indexOf('<pre>') === 0) return p;
+      return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+    return html;
+  }
+
+  init();
+</script>
+</body>
+</html>
